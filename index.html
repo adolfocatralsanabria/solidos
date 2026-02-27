@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los 5 Sólidos Platónicos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #04030a;
+    color: #e8e0cc;
+    font-family: 'Raleway', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 50%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 45% 45%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(2px 2px at 65% 25%, rgba(255,255,255,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    letter-spacing: 0.2em;
+    background: linear-gradient(135deg, #c8a96e, #f0dca0, #c8a96e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: #7a6e5a;
+    margin-top: 0.4rem;
+    text-transform: uppercase;
+  }
+
+  .divider {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c8a96e, transparent);
+    margin: 1rem auto;
+  }
+
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem 2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 4px;
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, var(--glow), transparent 70%);
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  .card:hover {
+    border-color: rgba(200,169,110,0.5);
+    box-shadow: 0 0 30px rgba(200,169,110,0.1);
+  }
+
+  canvas.solid-canvas {
+    width: 260px !important;
+    height: 220px !important;
+    display: block;
+  }
+
+  .card-info {
+    text-align: center;
+    padding: 0 1.5rem;
+  }
+
+  .solid-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .solid-element {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6a6050;
+    margin-bottom: 0.6rem;
+  }
+
+  .solid-desc {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #9a9080;
+  }
+
+  .solid-stats {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 0.8rem;
+    justify-content: center;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .stat-lbl {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: #5a5045;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Los Cinco Sólidos Platónicos</h1>
+  <div class="divider"></div>
+  <p>Τὰ πέντε κανονικά πολύεδρα · Los cuerpos perfectos de la geometría antigua</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const solids = [
+  {
+    name: 'Tetraedro',
+    element: 'Fuego · 4 caras',
+    faces: 4, edges: 6, vertices: 4,
+    desc: 'El más simple. Representa el fuego por ser el más puntiagudo y liviano.',
+    accent: '#e8624a',
+    glow: '#e8624a',
+    color: 0xe8624a,
+    makeGeom: () => new THREE.TetrahedronGeometry(1.2, 0)
+  },
+  {
+    name: 'Cubo (Hexaedro)',
+    element: 'Tierra · 6 caras',
+    faces: 6, edges: 12, vertices: 8,
+    desc: 'Sólido y estable. Asociado a la tierra por su firmeza e inmutabilidad.',
+    accent: '#4a9ee8',
+    glow: '#4a9ee8',
+    color: 0x4a9ee8,
+    makeGeom: () => new THREE.BoxGeometry(1.7, 1.7, 1.7)
+  },
+  {
+    name: 'Octaedro',
+    element: 'Aire · 8 caras',
+    faces: 8, edges: 12, vertices: 6,
+    desc: 'Fluye y gira con facilidad. Simboliza el aire y la libertad de movimiento.',
+    accent: '#72d4a0',
+    glow: '#72d4a0',
+    color: 0x72d4a0,
+    makeGeom: () => new THREE.OctahedronGeometry(1.3, 0)
+  },
+  {
+    name: 'Dodecaedro',
+    element: 'Éter · 12 caras',
+    faces: 12, edges: 30, vertices: 20,
+    desc: 'El cosmos. Platón lo asignó al universo por su perfección y misterio.',
+    accent: '#c878e8',
+    glow: '#c878e8',
+    color: 0xc878e8,
+    makeGeom: () => new THREE.DodecahedronGeometry(1.1, 0)
+  },
+  {
+    name: 'Icosaedro',
+    element: 'Agua · 20 caras',
+    faces: 20, edges: 30, vertices: 12,
+    desc: 'El más esférico de los cinco. Representa el agua por su fluidez.',
+    accent: '#e8c44a',
+    glow: '#e8c44a',
+    color: 0xe8c44a,
+    makeGeom: () => new THREE.IcosahedronGeometry(1.2, 0)
+  }
+];
+
+const grid = document.getElementById('grid');
+
+solids.forEach((s, i) => {
+  // Card
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--accent', s.accent);
+  card.style.setProperty('--glow', s.glow);
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'solid-canvas';
+  canvas.width = 520;
+  canvas.height = 440;
+
+  card.innerHTML = `
+    <div class="card-info">
+      <div class="solid-name">${s.name}</div>
+      <div class="solid-element">${s.element}</div>
+      <div class="solid-desc">${s.desc}</div>
+      <div class="solid-stats">
+        <div class="stat"><div class="stat-val">${s.vertices}</div><div class="stat-lbl">Vértices</div></div>
+        <div class="stat"><div class="stat-val">${s.edges}</div><div class="stat-lbl">Aristas</div></div>
+        <div class="stat"><div class="stat-val">${s.faces}</div><div class="stat-lbl">Caras</div></div>
+      </div>
+    </div>
+  `;
+  card.insertBefore(canvas, card.firstChild);
+  grid.appendChild(card);
+
+  // Three.js scene
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(520, 440);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 520/440, 0.1, 100);
+  camera.position.z = 4;
+
+  // Lights
+  const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+  scene.add(ambient);
+
+  const hex = s.color;
+  const pointLight = new THREE.PointLight(hex, 2, 10);
+  pointLight.position.set(3, 3, 3);
+  scene.add(pointLight);
+
+  const pointLight2 = new THREE.PointLight(0xffffff, 0.8, 10);
+  pointLight2.position.set(-2, -2, 2);
+  scene.add(pointLight2);
+
+  // Solid mesh
+  const geom = s.makeGeom();
+  const mat = new THREE.MeshPhongMaterial({
+    color: hex,
+    emissive: hex,
+    emissiveIntensity: 0.15,
+    shininess: 80,
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  scene.add(mesh);
+
+  // Wireframe
+  const wireGeom = s.makeGeom();
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: hex,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.4
+  });
+  const wire = new THREE.Mesh(wireGeom, wireMat);
+  scene.add(wire);
+
+  // Unique rotation speeds
+  const speeds = [
+    { x: 0.008, y: 0.013 },
+    { x: 0.006, y: 0.009 },
+    { x: 0.011, y: 0.007 },
+    { x: 0.007, y: 0.011 },
+    { x: 0.009, y: 0.006 }
+  ][i];
+
+  function animate() {
+    requestAnimationFrame(animate);
+    mesh.rotation.x += speeds.x;
+    mesh.rotation.y += speeds.y;
+    wire.rotation.x = mesh.rotation.x;
+    wire.rotation.y = mesh.rotation.y;
+    renderer.render(scene, camera);
+  }
+  animate();
+});
+</script>
+</body>
+</html>
